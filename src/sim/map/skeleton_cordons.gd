@@ -4,7 +4,10 @@
 # M2-01c: zero articulações em 20 seeds). Cada cordão enche um corredor
 # inteiro entre base e extração com escombro e deixa uma única passagem de
 # 1 célula de largura atravessando o corredor: toda rota de evacuação passa
-# por ela. Cordões são paralelos; cruzados isolariam regiões do mapa.
+# por ela. Cordões são paralelos (cruzados isolariam regiões) e cada faixa
+# entre cordões, ou entre cordão e borda, mantém uma avenida livre no mesmo
+# eixo: sem ela, os trechos de rua transversal da faixa só se ligam pelo
+# miolo das quadras (achado da revisão, 79 de 200 seeds sem rota).
 class_name SkeletonCordons
 extends RefCounted
 
@@ -41,20 +44,25 @@ func place(base: Vector2i, extraction: Vector2i, vertical_starts: Array[int],
 		var eligible := _eligible(base, extraction, along, vertical)
 		if eligible.is_empty() or across.is_empty():
 			continue
-		for i in mini(_profile.cordon_count, eligible.size()):
-			var start: int = eligible.pop_at(_rng.range_int(0, eligible.size() - 1))
-			_paint(start, vertical, across[_rng.range_int(0, across.size() - 1)])
+		while not eligible.is_empty() and cordons.size() < _profile.cordon_count:
+			var index: int = eligible[_rng.range_int(0, eligible.size() - 1)]
+			eligible.erase(index - 1)
+			eligible.erase(index)
+			eligible.erase(index + 1)
+			_paint(along[index], vertical, across[_rng.range_int(0, across.size() - 1)])
 		return
 
 
-# Corredores inteiros entre base e extração no eixo dado.
+# Índices (em along) dos corredores inteiros entre base e extração. O
+# primeiro e o último ficam de fora: a faixa até a borda não teria avenida.
 func _eligible(base: Vector2i, extraction: Vector2i, along: Array[int], vertical: bool) -> Array[int]:
 	var lo := mini(base.x, extraction.x) if vertical else mini(base.y, extraction.y)
 	var hi := maxi(base.x, extraction.x) if vertical else maxi(base.y, extraction.y)
 	var out: Array[int] = []
-	for start in along:
+	for i in range(1, along.size() - 1):
+		var start := along[i]
 		if start > lo and start + _profile.corridor_width() <= hi and _clear_of_pins(start, vertical):
-			out.append(start)
+			out.append(i)
 	return out
 
 

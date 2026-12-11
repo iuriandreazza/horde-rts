@@ -171,7 +171,7 @@ func _flood_fill(gen: SkeletonGen, start: Vector2i) -> PackedByteArray:
 
 
 func _is_fixed_ground(c: SkeletonCell) -> bool:
-	return c.type != SkeletonCell.Type.BLOCK and c.type != SkeletonCell.Type.ANCHOR
+	return c.type != SkeletonCell.Type.BLOCK and c.is_walkable()
 
 
 func _alley_run(gen: SkeletonGen, p: Vector2i, dir: Vector2i) -> int:

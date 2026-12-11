@@ -19,6 +19,8 @@ func test_cordoes_paralelos_e_dentro_do_limite() -> bool:
 	var with_cordon := 0
 	for s in range(SEED_FIRST, SEED_FIRST + SEED_COUNT):
 		var gen := _make_gen(s)
+		# Só solo fixo (sem miolo de quadra): a rota não pode depender do WFC.
+		_check_reachability(gen, s)
 		check(gen.cordons.size() <= _profile.cordon_count, "seed %d: cordões demais" % s)
 		if gen.cordons.is_empty():
 			continue
