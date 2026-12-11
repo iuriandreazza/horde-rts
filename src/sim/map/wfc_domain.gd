@@ -47,9 +47,10 @@ func _init(adjacency: Adjacency) -> void:
 			_allowed[a * 4 + dir] = mask
 
 
-# Inicia os domínios da quadra a partir do esqueleto. Retorna false se
-# alguma célula livre já nasce sem opção.
-func reset(grid: SkeletonGrid, block: Rect2i) -> bool:
+# Inicia os domínios da quadra a partir do esqueleto. allowed (opcional,
+# uma máscara por célula da grade, ver LotMasks) restringe cada célula.
+# Retorna false se alguma célula livre já nasce sem opção.
+func reset(grid: SkeletonGrid, block: Rect2i, allowed := PackedInt64Array()) -> bool:
 	region = block
 	var n := block.get_area()
 	masks.resize(n)
@@ -60,6 +61,8 @@ func reset(grid: SkeletonGrid, block: Rect2i) -> bool:
 		var p := _point(i)
 		free_cells[i] = 1 if grid.cell(p.x, p.y).type == SkeletonCell.Type.BLOCK else 0
 		masks[i] = _boundary_mask(grid, p, all) if free_cells[i] else 0
+		if not allowed.is_empty():
+			masks[i] &= allowed[p.y * grid.width + p.x]
 		counts[i] = popcount(masks[i])
 	for i in n:
 		if free_cells[i] and masks[i] == 0:
