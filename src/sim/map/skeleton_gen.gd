@@ -49,6 +49,11 @@ func cell(x: int, y: int) -> SkeletonCell:
 	return _grid.cell(x, y)
 
 
+# Leitura para o estágio 2 (WFC); o WFC não escreve no esqueleto.
+func grid() -> SkeletonGrid:
+	return _grid
+
+
 func grid_size() -> Vector2i:
 	return Vector2i(_grid.width, _grid.height)
 

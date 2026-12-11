@@ -48,3 +48,27 @@ O esqueleto consome ~2,5% do orçamento de média; sobra ~1,4 s para WFC + valid
 
 Sem otimização aplicada — número registrado como baseline
 (AGENTS.md 5: não otimizar antes de medir).
+
+## M2-01b — Tabela de adjacência (2026-12-11)
+
+13 módulos → 44 variantes (rotações idênticas descartadas). Carregar os `.tres` + montar
+a tabela: **13.88 ms** (1 execução, headless). Orçamento: ≤ 200 ms por carregamento.
+
+## M2-01b — Solver WFC (2026-12-11)
+
+Perfil antes de otimizar (seed 42, 49 quadras, instrumentação temporária): total 2193 ms,
+**busca de menor entropia 1641 ms (75%)**, propagação 325 ms, sorteio + snapshot 30 ms.
+Causa: popcount de toda célula a cada decisão. Correção: contador de opções por
+célula mantido a cada mudança de máscara → seed 42 caiu para 1003 ms.
+
+Medição após a correção:
+
+| Métrica | Valor | Orçamento |
+|---|---|---|
+| Quadra isolada 12×12 (n=50) | avg 13.0 ms, p95 13.9 ms, max 14.6 ms | ≤ 120 ms |
+| Mapa inteiro, só WFC (n=20, seeds 1000..1019) | avg 1183.7 ms, p50 1130.0 ms, p95 2190.7 ms | mapa inteiro: avg ≤ 1,5 s, p95 ≤ 2,5 s |
+| Falhas / tentativas / backtracks (mesmas 20 seeds) | 0 / máx 1 / máx 0 | — |
+
+Risco para o M2-01c: somando esqueleto (~36 ms) e WFC, sobram ~0,3 s na média e ~0,3 s
+no p95 para validador e regenerações com seed+1. Uma regeneração do mapa inteiro estoura
+o orçamento. Medir no harness de 200 seeds antes de otimizar.

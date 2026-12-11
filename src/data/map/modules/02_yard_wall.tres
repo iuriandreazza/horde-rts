@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MapModule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/map/module.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"yard_wall"
+north = 7
+east = 3
+south = 3
+west = 3
+surface = 0
+weight = 0.6
+tags = Array[StringName]([])
+rotations = true

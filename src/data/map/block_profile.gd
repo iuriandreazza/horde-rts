@@ -50,8 +50,10 @@ func validation_errors() -> PackedStringArray:
 		errors.append("mapa menor que block_min")
 	if landmark_names.size() < landmark_min or landmark_min > landmark_max:
 		errors.append("landmark_names/landmark_min/landmark_max inconsistentes")
-	if anchor_size < 1 or street_width < 1 or sidewalk_width < 0:
-		errors.append("anchor_size/street_width >= 1 e sidewalk_width >= 0")
+	# Calçada >= 1: o WFC exige calçada entre rua e quadra (nenhum módulo
+	# encara a rua diretamente).
+	if anchor_size < 1 or street_width < 1 or sidewalk_width < 1:
+		errors.append("anchor_size, street_width e sidewalk_width >= 1")
 	if scrap_zone_count < 0 or landmark_min < 0:
 		errors.append("contagens de âncora negativas")
 	for chance in [alley_chance, alley_through_chance, alley_horizontal_chance]:
