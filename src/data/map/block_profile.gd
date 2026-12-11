@@ -38,7 +38,18 @@ func corridor_width() -> int:
 	return street_width + 2 * sidewalk_width
 
 
-# O particionamento de eixo só fecha sem sobra se um bloco maior que
-# block_max sempre puder ser quebrado em dois blocos válidos + 1 corredor.
-func is_partitionable() -> bool:
-	return block_max + 1 >= 2 * block_min + corridor_width()
+# Erros de configuração que impediriam gerar um esqueleto válido.
+# Vazio = perfil utilizável.
+func validation_errors() -> PackedStringArray:
+	var errors := PackedStringArray()
+	# Um bloco maior que block_max precisa sempre caber em dois blocos
+	# válidos + 1 corredor, senão o particionamento de eixo não fecha.
+	if block_max + 1 < 2 * block_min + corridor_width():
+		errors.append("block_max+1 < 2*block_min + corredor")
+	if mini(map_width, map_height) < block_min:
+		errors.append("mapa menor que block_min")
+	if landmark_names.size() < landmark_min or landmark_min > landmark_max:
+		errors.append("landmark_names/landmark_min/landmark_max inconsistentes")
+	if anchor_size + 2 > block_min:
+		errors.append("anchor_size + anel de pinos não cabe em block_min")
+	return errors

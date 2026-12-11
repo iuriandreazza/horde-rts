@@ -22,16 +22,19 @@ func _init(grid: SkeletonGrid, profile: BlockProfile, rng: SeededRNG) -> void:
 func build() -> Array[Rect2i]:
 	_paint_corridors(corridor_starts(_grid.width), true)
 	_paint_corridors(corridor_starts(_grid.height), false)
-	var regions := _block_regions()
+	return _block_regions()
+
+
+# Chamado depois das âncoras, só com quadras livres: âncora nunca corta beco.
+func carve_alleys(regions: Array[Rect2i]) -> void:
 	for region in regions:
 		if _rng.chance(_profile.alley_chance):
 			_carve_alley(region)
-	return regions
 
 
 # Particiona o eixo em bloco, corredor, bloco, ..., bloco. Todo bloco cai
-# em [block_min, block_max] por construção: a escolha de cada bloco deixa
-# sobra suficiente para pelo menos mais um bloco válido.
+# em [block_min, block_max] por construção: cada escolha deixa sobra de
+# pelo menos block_min. Pré-condição: BlockProfile.validation_errors() vazio.
 func corridor_starts(length: int) -> Array[int]:
 	var starts: Array[int] = []
 	var corridor := _profile.corridor_width()
@@ -41,8 +44,6 @@ func corridor_starts(length: int) -> Array[int]:
 		pos += _rng.range_int(_profile.block_min, hi)
 		starts.append(pos)
 		pos += corridor
-	if length - pos < _profile.block_min:
-		push_error("SkeletonStreets: bloco final %d < block_min" % (length - pos))
 	return starts
 
 

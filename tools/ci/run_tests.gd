@@ -49,8 +49,12 @@ func _run_suite(path: String) -> int:
 		if not method_name.begins_with("test_"):
 			continue
 		print("  %s" % method_name)
-		suite.call(method_name)
-		if suite.has_method("failed") and suite.failed():
+		# Teste é `-> bool` e termina em `return true`. Erro de runtime aborta
+		# o método e call() devolve o default (false): não passa calado.
+		var completed: bool = suite.call(method_name) == true
+		if not completed:
+			print("    FALHA: %s abortou (erro de runtime) ou não retornou true" % method_name)
+		if not completed or suite.failed():
 			failures += 1
 			for reason: String in suite.report():
 				print("    FALHA: %s" % reason)

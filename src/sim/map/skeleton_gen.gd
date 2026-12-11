@@ -1,7 +1,7 @@
 # src/sim/map/skeleton_gen.gd
 # Estágio 1 da geração procedural: planta do quarteirão antes do WFC.
-# Orquestra ruas/quadras/becos (SkeletonStreets) e âncoras/pinos
-# (SkeletonAnchors). Determinístico por seed (M2-01a).
+# Orquestra ruas e quadras, âncoras e pinos, e por fim becos nas quadras
+# livres. Determinístico por seed (M2-01a).
 class_name SkeletonGen
 extends RefCounted
 
@@ -21,14 +21,28 @@ var _grid: SkeletonGrid
 var _regions: Array[Rect2i] = []
 
 
-func generate(seed_value: int) -> void:
-	if not profile.is_partitionable():
-		push_error("SkeletonGen: BlockProfile nao particionavel (block_max+1 < 2*block_min+corredor)")
-		return
+# Retorna false (com push_error) se não foi possível gerar; nesse caso
+# grade, quadras e âncoras ficam vazias e não devem ser lidas.
+func generate(seed_value: int) -> bool:
+	_grid = null
+	_regions = []
+	anchors = []
+	var errors := profile.validation_errors()
+	if not errors.is_empty():
+		push_error("SkeletonGen: BlockProfile invalido: %s" % ", ".join(errors))
+		return false
 	var rng := SeededRNG.new(seed_value)
-	_grid = SkeletonGrid.new(profile.map_width, profile.map_height)
-	_regions = SkeletonStreets.new(_grid, profile, rng).build()
-	anchors = SkeletonAnchors.new(_grid, profile, rng).place(_regions)
+	var grid := SkeletonGrid.new(profile.map_width, profile.map_height)
+	var streets := SkeletonStreets.new(grid, profile, rng)
+	var regions := streets.build()
+	var placer := SkeletonAnchors.new(grid, profile, rng)
+	if not placer.place(regions):
+		return false
+	streets.carve_alleys(placer.free_regions)
+	_grid = grid
+	_regions = regions
+	anchors = placer.anchors
+	return true
 
 
 func cell(x: int, y: int) -> SkeletonCell:
