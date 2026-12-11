@@ -30,7 +30,10 @@ func next_float() -> float:
 
 
 func range_int(min_value: int, max_value: int) -> int:
-	if max_value <= min_value:
+	if max_value < min_value:
+		push_error("SeededRNG.range_int: max %d < min %d" % [max_value, min_value])
+		return min_value
+	if max_value == min_value:
 		return min_value
 	return min_value + next_int() % (max_value - min_value + 1)
 

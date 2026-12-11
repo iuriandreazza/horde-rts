@@ -29,7 +29,7 @@ func _init(grid: SkeletonGrid, profile: BlockProfile, rng: SeededRNG) -> void:
 
 func place(regions: Array[Rect2i]) -> bool:
 	free_regions = regions.duplicate()
-	var needed := 2 + _profile.landmark_max + _profile.scrap_zone_count
+	var needed := 2 + _profile.effective_landmark_max() + _profile.scrap_zone_count
 	if free_regions.size() < needed:
 		push_error("SkeletonAnchors: %d quadras para %d ancoras" % [free_regions.size(), needed])
 		return false
@@ -46,8 +46,7 @@ func place(regions: Array[Rect2i]) -> bool:
 # Marcos espalhados: do mais distante da base para o mais próximo,
 # evitando quadras vizinhas de outro marco quando possível.
 func _place_landmarks() -> void:
-	var max_count := mini(_profile.landmark_max, _profile.landmark_names.size())
-	var count := _rng.range_int(_profile.landmark_min, max_count)
+	var count := _rng.range_int(_profile.landmark_min, _profile.effective_landmark_max())
 	var by_distance := free_regions.duplicate()
 	by_distance.sort_custom(func(a: Rect2i, b: Rect2i) -> bool:
 		return _dist(a) > _dist(b))

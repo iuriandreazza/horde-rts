@@ -85,4 +85,12 @@ func test_perfil_invalido_falha_explicitamente() -> bool:
 	bad.block_max = 12
 	gen.profile = bad
 	check(not gen.generate(SEED_A), "perfil não particionável deve falhar")
+	bad = _profile.duplicate()
+	bad.alley_max_width = 7
+	gen.profile = bad
+	check(not gen.generate(SEED_A), "beco que não cabe na quadra deve falhar")
+	bad = _profile.duplicate()
+	bad.landmark_max = 8
+	gen.profile = bad
+	check(gen.generate(SEED_A), "landmark_max acima dos nomes usa o limite efetivo")
 	return true

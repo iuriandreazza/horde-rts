@@ -52,4 +52,16 @@ func validation_errors() -> PackedStringArray:
 		errors.append("landmark_names/landmark_min/landmark_max inconsistentes")
 	if anchor_size + 2 > block_min:
 		errors.append("anchor_size + anel de pinos não cabe em block_min")
+	if alley_min_width < 1 or alley_min_width > alley_max_width:
+		errors.append("alley_min_width/alley_max_width inconsistentes")
+	# Beco precisa de margem de 1 célula de cada lateral da quadra.
+	if alley_max_width + 2 > block_min:
+		errors.append("alley_max_width + margens não cabe em block_min")
+	if alley_dead_end_min < 1 or alley_dead_end_min > alley_dead_end_max:
+		errors.append("alley_dead_end_min/alley_dead_end_max inconsistentes")
 	return errors
+
+
+# Quantos marcos podem existir de fato: limitado também pelos nomes.
+func effective_landmark_max() -> int:
+	return mini(landmark_max, landmark_names.size())

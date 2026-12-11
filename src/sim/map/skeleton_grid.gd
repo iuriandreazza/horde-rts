@@ -18,7 +18,12 @@ func _init(w: int, h: int) -> void:
 		_cells[i] = SkeletonCell.new()
 
 
+# Fora da grade: erro e null, nunca a célula de outra linha (o índice
+# linear faria x == width cair em (0, y + 1) sem aviso).
 func cell(x: int, y: int) -> SkeletonCell:
+	if not in_bounds(x, y):
+		push_error("SkeletonGrid.cell fora da grade: (%d, %d)" % [x, y])
+		return null
 	return _cells[y * width + x]
 
 
