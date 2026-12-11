@@ -8,6 +8,10 @@ const SkeletonGrid := preload("res://src/sim/map/skeleton_grid.gd")
 const SeededRNG := preload("res://src/sim/seeded_rng.gd")
 const BlockProfile := preload("res://src/data/map/block_profile.gd")
 
+# Primeira coluna (vertical) ou linha (horizontal) de cada corredor.
+var vertical_starts: Array[int] = []
+var horizontal_starts: Array[int] = []
+
 var _grid: SkeletonGrid
 var _profile: BlockProfile
 var _rng: SeededRNG
@@ -20,8 +24,10 @@ func _init(grid: SkeletonGrid, profile: BlockProfile, rng: SeededRNG) -> void:
 
 
 func build() -> Array[Rect2i]:
-	_paint_corridors(corridor_starts(_grid.width), true)
-	_paint_corridors(corridor_starts(_grid.height), false)
+	vertical_starts = corridor_starts(_grid.width)
+	horizontal_starts = corridor_starts(_grid.height)
+	_paint_corridors(vertical_starts, true)
+	_paint_corridors(horizontal_starts, false)
 	return _block_regions()
 
 
@@ -103,8 +109,9 @@ func _is_block_area(c: SkeletonCell) -> bool:
 
 
 # Beco atravessado (corta a quadra de lado a lado) ou sem saída, largura
-# 1..2. Só nasce se alguma ponta dá para calçada (a borda colada no limite
-# do mapa não tem); o sem saída entra por uma ponta aberta.
+# 1..2. Só nasce se alguma ponta dá para calçada (borda do mapa e cordão
+# não contam); o sem saída entra por uma ponta aberta. Atravessado exige as
+# duas pontas abertas, senão viraria beco sem saída da largura da quadra.
 func _carve_alley(region: Rect2i) -> void:
 	var width := _rng.range_int(_profile.alley_min_width, _profile.alley_max_width)
 	var through := _rng.chance(_profile.alley_through_chance)
@@ -112,13 +119,13 @@ func _carve_alley(region: Rect2i) -> void:
 	var along := region.size.x if horizontal else region.size.y
 	var across_min := region.position.y if horizontal else region.position.x
 	var across_max := (region.end.y if horizontal else region.end.x) - width
-	var length := along
-	if not through:
-		length = mini(_rng.range_int(_profile.alley_dead_end_min, _profile.alley_dead_end_max), along)
-	var near_open := (region.position.x if horizontal else region.position.y) > 0
-	var far_open := (region.end.x < _grid.width) if horizontal else (region.end.y < _grid.height)
+	var near_open := _grid.outside_type(region, 3 if horizontal else 0) == SkeletonCell.Type.SIDEWALK
+	var far_open := _grid.outside_type(region, 1 if horizontal else 2) == SkeletonCell.Type.SIDEWALK
 	if not near_open and not far_open:
 		return
+	var length := along
+	if not (through and near_open and far_open):
+		length = mini(_rng.range_int(_profile.alley_dead_end_min, _profile.alley_dead_end_max), along)
 	var first := 0 if near_open else along - length
 	# Margem de 1 célula das bordas laterais: beco colado na calçada viraria
 	# calçada larga, não gargalo.

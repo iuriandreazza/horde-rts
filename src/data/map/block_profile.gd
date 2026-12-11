@@ -33,6 +33,9 @@ extends Resource
 @export var scrap_zone_count: int = 3
 @export var anchor_size: int = 3
 
+@export_group("cordoes")
+@export var cordon_count: int = 2
+
 @export_group("lotes")
 @export var lot_min: int = 6
 @export var lot_max: int = 11
@@ -74,6 +77,8 @@ func validation_errors() -> PackedStringArray:
 		errors.append("alley_max_width + margens não cabe em block_min")
 	if alley_dead_end_min < 1 or alley_dead_end_min > alley_dead_end_max:
 		errors.append("alley_dead_end_min/alley_dead_end_max inconsistentes")
+	if cordon_count < 1:
+		errors.append("cordon_count >= 1")
 	errors.append_array(_lot_errors())
 	return errors
 

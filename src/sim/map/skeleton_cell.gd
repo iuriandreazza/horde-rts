@@ -5,7 +5,8 @@
 class_name SkeletonCell
 extends RefCounted
 
-enum Type { STREET, SIDEWALK, BLOCK, ALLEY, ANCHOR, PIN }
+# RUBBLE no fim: os valores antigos não mudam (hash e testes).
+enum Type { STREET, SIDEWALK, BLOCK, ALLEY, ANCHOR, PIN, RUBBLE }
 
 const N_BIT := 1
 const E_BIT := 2
@@ -23,9 +24,9 @@ var forbidden: int = 0
 
 
 # PIN é o pátio da âncora: o WFC não preenche, mas o jogador circula.
-# Só ANCHOR (a edificação) é não caminhável.
+# ANCHOR (a edificação) e RUBBLE (cordão de escombro) bloqueiam.
 func is_walkable() -> bool:
-	return type != Type.ANCHOR
+	return type != Type.ANCHOR and type != Type.RUBBLE
 
 
 static func bit_for(dir: Vector2i) -> int:

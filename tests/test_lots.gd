@@ -98,7 +98,9 @@ func _check_building(gen: SkeletonGen, id: int, s: int) -> void:
 	var front := p + SkeletonCell.DIRS[d.z]
 	while region.has_point(front):
 		front += SkeletonCell.DIRS[d.z]
-	check(gen.grid().in_bounds(front.x, front.y), "%s: porta voltada para a borda do mapa" % label)
+	var faces_sidewalk := gen.grid().in_bounds(front.x, front.y) \
+		and gen.cell(front.x, front.y).type == SkeletonCell.Type.SIDEWALK
+	check(faces_sidewalk, "%s: porta voltada para lado sem calçada" % label)
 	var corner := (p.x == f.position.x or p.x == f.end.x - 1) and (p.y == f.position.y or p.y == f.end.y - 1)
 	check(not corner, "%s: porta no canto" % label)
 

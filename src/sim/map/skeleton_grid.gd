@@ -33,3 +33,21 @@ func cell_at(index: int) -> SkeletonCell:
 
 func in_bounds(x: int, y: int) -> bool:
 	return x >= 0 and y >= 0 and x < width and y < height
+
+
+# Tipo da célula logo fora do meio do lado dir (índice de SkeletonCell.DIRS)
+# da região, ou -1 fora do mapa. Os lados de quadra são uniformes (calçada
+# inteira, cordão inteiro ou borda do mapa), então o meio representa o lado.
+func outside_type(region: Rect2i, dir: int) -> int:
+	var mid := region.position + region.size / 2
+	var p: Vector2i
+	match dir:
+		0:
+			p = Vector2i(mid.x, region.position.y - 1)
+		1:
+			p = Vector2i(region.end.x, mid.y)
+		2:
+			p = Vector2i(mid.x, region.end.y)
+		_:
+			p = Vector2i(region.position.x - 1, mid.y)
+	return cell(p.x, p.y).type if in_bounds(p.x, p.y) else -1

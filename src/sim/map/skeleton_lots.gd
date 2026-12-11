@@ -130,20 +130,15 @@ func _fixed_bounds(r: Rect2i) -> Rect2i:
 
 
 # Porta na fachada mais próxima da calçada, fora dos cantos. Lado de quadra
-# encostado na borda do mapa não tem calçada e é ignorado. Empates
-# sorteados pelo RNG.
+# sem calçada (borda do mapa, cordão) é ignorado. Empates sorteados pelo RNG.
 func _pick_door(f: Rect2i, region: Rect2i) -> Vector3i:
 	# Folga até a borda da quadra, na ordem de SkeletonCell.DIRS (N, E, S, W).
 	var gaps: Array[int] = [
 		f.position.y - region.position.y, region.end.x - f.end.x,
 		region.end.y - f.end.y, f.position.x - region.position.x,
 	]
-	var on_map_edge: Array[bool] = [
-		region.position.y == 0, region.end.x == _grid.width,
-		region.end.y == _grid.height, region.position.x == 0,
-	]
 	for dir in 4:
-		if on_map_edge[dir]:
+		if _grid.outside_type(region, dir) != SkeletonCell.Type.SIDEWALK:
 			gaps[dir] = _grid.width + _grid.height
 	var closest: int = gaps.min()
 	var nearest: Array[int] = []
