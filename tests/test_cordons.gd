@@ -4,7 +4,8 @@ extends "res://tests/skeleton_checks.gd"
 
 const SEED_FIRST := 3000
 const SEED_COUNT := 40
-# 1 seed em 200 fica sem corredor elegível (medido); o validador refaz.
+# 1 a 2 seeds em 200 ficam sem corredor elegível (medido em 1..200,
+# 1000..1199 e 3000..3199); o validador refaz.
 const MIN_WITH_CORDON := 38
 
 
@@ -37,8 +38,8 @@ func test_cordoes_paralelos_e_dentro_do_limite() -> bool:
 func test_passagem_e_o_unico_caminho() -> bool:
 	for s in range(SEED_FIRST, SEED_FIRST + SEED_COUNT):
 		var gen := _make_gen(s)
-		var base := _anchor_center(gen, &"base") + Vector2i(0, -2)
-		var target := _anchor_center(gen, &"extraction") + Vector2i(0, -2)
+		var base := _ring_cell(_anchor_center(gen, &"base"), Vector2i(0, -1))
+		var target := _ring_cell(_anchor_center(gen, &"extraction"), Vector2i(0, -1))
 		check(_reaches(gen, base, target, Vector2i(-1, -1)), "seed %d: extração inalcançável" % s)
 		for c in gen.cordons:
 			for cell in _gap_cells(c):

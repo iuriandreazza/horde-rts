@@ -28,7 +28,7 @@ func _check_anchor_blocks(gen: SkeletonGen, seed_value: int) -> void:
 		var center: Vector2i = anchor["cell"]
 		check(Vector2(center).distance_to(base) <= Vector2(extraction).distance_to(base),
 			"seed %d: %s mais longe da base que a extração" % [seed_value, str(anchor["name"])])
-		var footprint := Rect2i(center - Vector2i.ONE, Vector2i(3, 3))
+		var footprint := _anchor_footprint(center)
 		for y in range(footprint.position.y - 1, footprint.end.y + 1):
 			for x in range(footprint.position.x - 1, footprint.end.x + 1):
 				var inside := footprint.has_point(Vector2i(x, y))
@@ -67,12 +67,12 @@ func _check_anchor_counts(gen: SkeletonGen, seed_value: int) -> void:
 # Só solo fixo conta (rua, calçada, beco, pino): BLOCK será preenchido
 # pelo WFC e pode virar parede. O flood fill parte do pátio da base.
 func _check_reachability(gen: SkeletonGen, seed_value: int) -> void:
-	var reachable := _flood_fill(gen, _anchor_center(gen, &"base") + Vector2i(0, -2))
+	var reachable := _flood_fill(gen, _ring_cell(_anchor_center(gen, &"base"), Vector2i(0, -1)))
 	var size := gen.grid_size()
 	for anchor in gen.anchors:
 		var ok := false
 		for d in SkeletonCell.DIRS:
-			var n: Vector2i = anchor["cell"] + d * 2
+			var n := _ring_cell(anchor["cell"], d)
 			if _in(n, size) and reachable[n.y * size.x + n.x]:
 				ok = true
 		check(ok, "seed %d: âncora %s inalcançável a partir da base" % [seed_value, str(anchor["name"])])
@@ -196,3 +196,22 @@ func _count_type(gen: SkeletonGen, type: SkeletonCell.Type) -> int:
 
 func _in(p: Vector2i, size: Vector2i) -> bool:
 	return p.x >= 0 and p.y >= 0 and p.x < size.x and p.y < size.y
+
+
+# Mesma conta de SkeletonAnchors: centro = posição + tamanho / 2.
+func _anchor_footprint(center: Vector2i) -> Rect2i:
+	var size := Vector2i(_profile.anchor_size, _profile.anchor_size)
+	return Rect2i(center - size / 2, size)
+
+
+# Célula do pátio PIN no meio do lado dir (unitário) da âncora.
+func _ring_cell(center: Vector2i, dir: Vector2i) -> Vector2i:
+	var f := _anchor_footprint(center)
+	match dir:
+		Vector2i(0, -1):
+			return Vector2i(center.x, f.position.y - 1)
+		Vector2i(0, 1):
+			return Vector2i(center.x, f.end.y)
+		Vector2i(-1, 0):
+			return Vector2i(f.position.x - 1, center.y)
+	return Vector2i(f.end.x, center.y)
