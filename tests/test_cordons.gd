@@ -72,6 +72,11 @@ func _check_band(gen: SkeletonGen, c: Dictionary, s: int) -> void:
 			var p := Vector2i(c["start"] + offset, t) if c["vertical"] else Vector2i(t, c["start"] + offset)
 			var expected := SkeletonCell.Type.STREET if gaps.has(p) else SkeletonCell.Type.RUBBLE
 			check(gen.cell(p.x, p.y).type == expected, "seed %d: faixa do cordão errada em %s" % [s, str(p)])
+		# Acesso de âncora termina na calçada: encostado no cordão, ficaria sem saída.
+		for offset in [-1, _profile.corridor_width()]:
+			var q := Vector2i(c["start"] + offset, t) if c["vertical"] else Vector2i(t, c["start"] + offset)
+			check(not _in(q, size) or gen.cell(q.x, q.y).type != SkeletonCell.Type.PIN,
+				"seed %d: acesso de âncora encostado no cordão em %s" % [s, str(q)])
 
 
 func _gap_cells(c: Dictionary) -> Array[Vector2i]:
