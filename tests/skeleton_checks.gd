@@ -98,6 +98,13 @@ func _check_alley_widths(gen: SkeletonGen, seed_value: int) -> void:
 			var width := mini(_alley_run(gen, p, Vector2i(0, 1)), _alley_run(gen, p, Vector2i(1, 0)))
 			check(width >= _profile.alley_min_width and width <= _profile.alley_max_width,
 				"seed %d: beco em %s com largura %d" % [seed_value, str(p), width])
+			# Calçada só pode tocar o beco pela ponta (eixo em que ele corre),
+			# nunca pela lateral.
+			for d in SkeletonCell.DIRS:
+				var n := p + d
+				if _in(n, size) and gen.cell(n.x, n.y).type == SkeletonCell.Type.SIDEWALK:
+					check(_alley_run(gen, p, d) > _profile.alley_max_width,
+						"seed %d: beco em %s colado na calçada pela lateral" % [seed_value, str(p)])
 
 
 # Pino = pátio ou acesso de uma âncora: fica dentro da quadra dela e

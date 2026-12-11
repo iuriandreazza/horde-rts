@@ -117,7 +117,9 @@ func _carve_alley(region: Rect2i) -> void:
 		length = mini(_rng.range_int(_profile.alley_dead_end_min, _profile.alley_dead_end_max), along)
 	var at_map_edge := (region.position.x if horizontal else region.position.y) == 0
 	var first := along - length if at_map_edge else 0
-	var lane := _rng.range_int(across_min, across_max)
+	# Margem de 1 célula das bordas laterais: beco colado na calçada viraria
+	# calçada larga, não gargalo.
+	var lane := _rng.range_int(across_min + 1, across_max - 1)
 	for i in range(first, first + length):
 		for k in width:
 			var x := region.position.x + i if horizontal else lane + k

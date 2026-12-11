@@ -43,6 +43,9 @@ func _run_suite(path: String) -> int:
 		print("  ERRO: não foi possível carregar %s" % path)
 		return 1
 	var suite: RefCounted = script.new()
+	if not suite.has_method("failed"):
+		print("  ERRO: %s não estende tests/sim_test.gd" % path)
+		return 1
 	var failures := 0
 	for method: Dictionary in suite.get_method_list():
 		var method_name: String = method["name"]
