@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MapModule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/map/module.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"room_shopfront"
+north = 5
+east = 6
+south = 6
+west = 6
+surface = 1
+weight = 0.3
+tags = Array[StringName]([&"interior", &"loot_rich"])
+rotations = true

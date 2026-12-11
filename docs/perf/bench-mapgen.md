@@ -48,3 +48,8 @@ O esqueleto consome ~2,5% do orçamento de média; sobra ~1,4 s para WFC + valid
 
 Sem otimização aplicada — número registrado como baseline
 (AGENTS.md 5: não otimizar antes de medir).
+
+## M2-01b — Tabela de adjacência (2026-12-11)
+
+13 módulos → 44 variantes (rotações idênticas descartadas). Carregar os `.tres` + montar
+a tabela: **13.88 ms** (1 execução, headless). Orçamento: ≤ 200 ms por carregamento.
