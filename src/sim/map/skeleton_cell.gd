@@ -11,19 +11,32 @@ const N_BIT := 1
 const E_BIT := 2
 const S_BIT := 4
 const W_BIT := 8
+const DIRS: Array[Vector2i] = [
+	Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),
+]
 
 var type: Type = Type.BLOCK
 var anchor_name: StringName = &""
 # Bits N/E/S/W apontando para vizinhos que o WFC não pode alterar
-# (âncora, rua, calçada, fora do mapa).
+# (âncora, fora do mapa).
 var forbidden: int = 0
 
 
-# PIN é solo fixo (átore/átio da âncora): o WFC não preenche, mas o
-# jogador circula. Só ANCHOR (a edificação) é não caminhável.
+# PIN é o pátio da âncora: o WFC não preenche, mas o jogador circula.
+# Só ANCHOR (a edificação) é não caminhável.
 func is_walkable() -> bool:
-	match type:
-		Type.STREET, Type.SIDEWALK, Type.BLOCK, Type.ALLEY, Type.PIN:
-			return true
-		_:
-			return false
+	return type != Type.ANCHOR
+
+
+static func bit_for(dir: Vector2i) -> int:
+	match dir:
+		Vector2i(0, -1):
+			return N_BIT
+		Vector2i(1, 0):
+			return E_BIT
+		Vector2i(0, 1):
+			return S_BIT
+		Vector2i(-1, 0):
+			return W_BIT
+	push_error("SkeletonCell.bit_for: direcao invalida %s" % str(dir))
+	return 0

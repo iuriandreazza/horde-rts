@@ -14,6 +14,10 @@ func check(condition: bool, message: String) -> void:
 		_failures.append(message)
 
 
+func fail(message: String) -> void:
+	check(false, message)
+
+
 func assert_eq(actual: Variant, expected: Variant, message: String) -> void:
 	check(actual == expected, "%s — esperado %s, veio %s" % [message, str(expected), str(actual)])
 

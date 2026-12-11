@@ -17,5 +17,16 @@ O número mede só o estágio 1 (esqueleto); WFC e validador ainda não existem.
 Orçamento (prompt §7): mapa inteiro média ≤ 1,5 s, p95 ≤ 2,5 s.
 O esqueleto consome ~2,5% do orçamento de média; sobra ~1,4 s para WFC + validador.
 
+### Re-medição após refactor (split em grid/streets/anchors, 2026-12-11)
+
+`Time.get_ticks_usec()`, mesmas seeds 1000..1099.
+
+| Métrica | Valor |
+|---|---|
+| média | 35.79 ms |
+| p50 | 34.91 ms |
+| p95 | 39.45 ms |
+| max | 65.59 ms |
+
 Sem otimização aplicada — número registrado como baseline
 (AGENTS.md 5: não otimizar antes de medir).

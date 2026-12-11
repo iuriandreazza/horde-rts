@@ -19,10 +19,26 @@ extends Resource
 @export var alley_min_width: int = 1
 @export var alley_max_width: int = 2
 @export var alley_chance: float = 0.5
-@export var alley_max_dead_end: int = 12
+@export var alley_through_chance: float = 0.5
+@export var alley_horizontal_chance: float = 0.5
+@export var alley_dead_end_min: int = 4
+@export var alley_dead_end_max: int = 12
 
 @export_group("ancoras")
+@export var landmark_names: Array[StringName] = [
+	&"mercado", &"escola", &"igreja", &"posto", &"farmacia",
+]
 @export var landmark_min: int = 3
 @export var landmark_max: int = 5
 @export var scrap_zone_count: int = 3
 @export var anchor_size: int = 3
+
+
+func corridor_width() -> int:
+	return street_width + 2 * sidewalk_width
+
+
+# O particionamento de eixo só fecha sem sobra se um bloco maior que
+# block_max sempre puder ser quebrado em dois blocos válidos + 1 corredor.
+func is_partitionable() -> bool:
+	return block_max + 1 >= 2 * block_min + corridor_width()
