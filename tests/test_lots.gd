@@ -70,7 +70,10 @@ func test_wfc_com_lotes_gera_sala_unica_por_predio() -> bool:
 
 func test_mascara_de_tamanho_errado_e_recusada() -> bool:
 	var gen := _make_gen(42)
-	var wrong := PackedInt64Array([1, 2, 3])
+	# Grande o bastante para não estourar índice: só a checagem de tamanho recusa.
+	var wrong := PackedInt64Array()
+	wrong.resize(gen.grid().width * gen.grid().height + 1)
+	wrong.fill(-1)
 	var result := WfcSolver.new(_adj).solve_block(gen.grid(), gen.block_regions()[0], 42, wrong)
 	check(not result.ok, "máscara de outra grade deveria ser recusada")
 	return true
@@ -114,6 +117,8 @@ func _check_rooms(lots: SkeletonLots, result: WfcSolver.Result, s: int) -> void:
 		var surface := _adj.modules[_adj.variant_module[v]].surface
 		if id == SkeletonLots.YARD:
 			check(surface == MapModule.SurfaceType.OPEN, "seed %d: pátio %s não é aberto" % [s, str(p)])
+			for dir in 4:
+				check(_adj.socket(v, dir) != MapModule.Socket.CLOSED, "seed %d: muro solto no pátio %s" % [s, str(p)])
 			continue
 		check(surface == MapModule.SurfaceType.INTERIOR, "seed %d: prédio %s não é interior" % [s, str(p)])
 		for dir in 4:
