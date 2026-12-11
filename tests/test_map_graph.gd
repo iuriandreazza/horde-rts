@@ -23,6 +23,9 @@ func test_face_bloqueada_impede_passo() -> bool:
 	map.blocked_faces[1] = 1 << 3
 	assert_eq(map.step(0, 1), -1, "face W do vizinho bloqueada")
 	assert_eq(MapGraph.distances(map, 0)[1], MapGraph.UNREACHED, "BFS respeita a face")
+	map.blocked_faces[1] = 0
+	map.blocked_faces[0] = 1 << 1
+	assert_eq(map.step(0, 1), -1, "face E da própria célula bloqueada")
 	return true
 
 
