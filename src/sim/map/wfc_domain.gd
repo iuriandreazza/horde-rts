@@ -138,8 +138,9 @@ static func fixed_socket(grid: SkeletonGrid, n: Vector2i) -> int:
 			return MapModule.Socket.SIDEWALK
 		SkeletonCell.Type.ALLEY, SkeletonCell.Type.PIN:
 			return MapModule.Socket.YARD
-	# STREET/ANCHOR nunca encostam numa quadra: nenhum módulo aceita, e a
-	# contradição aparece em vez de um mapa errado.
+	# STREET/ANCHOR nunca encostam numa quadra (BlockProfile exige calçada e
+	# o pátio PIN cerca a âncora): nenhum módulo aceita, e a contradição
+	# aparece em vez de um mapa errado.
 	return MapModule.Socket.STREET
 
 

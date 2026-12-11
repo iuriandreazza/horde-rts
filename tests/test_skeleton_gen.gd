@@ -110,6 +110,10 @@ func test_perfil_invalido_falha_explicitamente() -> bool:
 	gen.profile = bad
 	check(not gen.generate(SEED_A), "beco que não cabe na quadra deve falhar")
 	bad = _profile.duplicate()
+	bad.sidewalk_width = 0
+	gen.profile = bad
+	check(not gen.generate(SEED_A), "sem calçada a quadra encostaria na rua")
+	bad = _profile.duplicate()
 	bad.anchor_size = 0
 	gen.profile = bad
 	check(not gen.generate(SEED_A), "anchor_size 0 deve falhar")
