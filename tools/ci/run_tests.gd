@@ -2,12 +2,21 @@
 # Runner headless: descobre res://tests/test_*.gd e executa todos os
 # métodos test_* de cada suite. Extends SceneTree para rodar com
 # `godot --headless --script` sem depender da cena principal.
+#
+# As suites e o src/ usam extends/preload por caminho (não classe global),
+# então o runner não depende do cache de classes globais do editor: num
+# checkout limpo, os dois comandos de aceite funcionam sozinhos.
 extends SceneTree
 
 const TEST_DIR := "res://tests/"
+const SCAN_DIRS: Array[String] = ["res://src/", "res://tests/"]
 
 
 func _initialize() -> void:
+	if not _compile_gate():
+		print("FALHOU: compilação de scripts do projeto")
+		quit(1)
+		return
 	var dir := DirAccess.open(TEST_DIR)
 	if dir == null:
 		print("ERRO: diretório de testes não encontrado: ", TEST_DIR)
@@ -30,6 +39,9 @@ func _initialize() -> void:
 
 func _run_suite(path: String) -> int:
 	var script: GDScript = load(path)
+	if script == null or not script.can_instantiate():
+		print("  ERRO: não foi possível carregar %s" % path)
+		return 1
 	var suite: RefCounted = script.new()
 	var failures := 0
 	for method: Dictionary in suite.get_method_list():
@@ -46,3 +58,31 @@ func _run_suite(path: String) -> int:
 	if failures == 0:
 		print("ok (%s)" % path.get_file())
 	return failures
+
+
+func _compile_gate() -> bool:
+	# Carrega todo script do projeto antes dos testes: uma dependência
+	# quebrada não pode deixar a suite "passar" com instância nil.
+	var ok := true
+	for base: String in SCAN_DIRS:
+		if not _check_scripts(base):
+			ok = false
+	return ok
+
+
+func _check_scripts(path: String) -> bool:
+	var ok := true
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return true
+	for file_name: String in dir.get_files():
+		if not file_name.ends_with(".gd"):
+			continue
+		var script: GDScript = load(path + file_name)
+		if script == null or not script.can_instantiate():
+			print("  ERRO: compilação falhou em %s" % (path + file_name))
+			ok = false
+	for dir_name: String in dir.get_directories():
+		if not _check_scripts(path + dir_name + "/"):
+			ok = false
+	return ok
