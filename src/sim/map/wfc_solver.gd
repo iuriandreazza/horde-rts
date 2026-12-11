@@ -44,15 +44,20 @@ func _init(adjacency: Adjacency) -> void:
 	_domain = WfcDomain.new(adjacency)
 
 
-func solve_block(grid: SkeletonGrid, block: Rect2i, seed_value: int) -> Result:
+# allowed: máscaras por célula da grade (LotMasks); vazio = sem restrição.
+func solve_block(grid: SkeletonGrid, block: Rect2i, seed_value: int,
+		allowed := PackedInt64Array()) -> Result:
 	var result := Result.new()
 	result.region = block
 	if not _domain.usable:
 		push_error("WfcSolver: tabela de adjacência inutilizável, quadra %s recusada" % str(block))
 		return result
+	if not allowed.is_empty() and allowed.size() != grid.width * grid.height:
+		push_error("WfcSolver: %d máscaras para grade %dx%d" % [allowed.size(), grid.width, grid.height])
+		return result
 	for attempt in max_attempts:
 		result.attempts = attempt + 1
-		if _try(grid, block, seed_value + attempt):
+		if _try(grid, block, seed_value + attempt, allowed):
 			result.ok = true
 			result.decisions = _decisions
 			result.backtracks = _backtracks
@@ -63,12 +68,12 @@ func solve_block(grid: SkeletonGrid, block: Rect2i, seed_value: int) -> Result:
 	return result
 
 
-func _try(grid: SkeletonGrid, block: Rect2i, seed_value: int) -> bool:
+func _try(grid: SkeletonGrid, block: Rect2i, seed_value: int, allowed: PackedInt64Array) -> bool:
 	_rng = SeededRNG.new(seed_value)
 	_decisions = 0
 	_backtracks = 0
 	_first_cell = -1
-	if not _domain.reset(grid, block):
+	if not _domain.reset(grid, block, allowed):
 		return false
 	var all_free: Array[int] = []
 	for i in _domain.masks.size():

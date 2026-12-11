@@ -33,6 +33,11 @@ extends Resource
 @export var scrap_zone_count: int = 3
 @export var anchor_size: int = 3
 
+@export_group("lotes")
+@export var lot_min: int = 6
+@export var lot_max: int = 11
+@export var lot_setback: int = 1
+
 
 func corridor_width() -> int:
 	return street_width + 2 * sidewalk_width
@@ -69,6 +74,22 @@ func validation_errors() -> PackedStringArray:
 		errors.append("alley_max_width + margens não cabe em block_min")
 	if alley_dead_end_min < 1 or alley_dead_end_min > alley_dead_end_max:
 		errors.append("alley_dead_end_min/alley_dead_end_max inconsistentes")
+	errors.append_array(_lot_errors())
+	return errors
+
+
+func _lot_errors() -> PackedStringArray:
+	var errors := PackedStringArray()
+	# Prédio = lote menos o recuo; precisa de lado >= 3 para ter porta fora
+	# do canto (nenhum módulo de canto tem porta).
+	if lot_setback < 1 or lot_min - 2 * lot_setback < 3:
+		errors.append("lot_setback >= 1 e lot_min - 2*lot_setback >= 3")
+	# Um lado maior que lot_max sempre cabe em dois lotes >= lot_min.
+	if lot_max + 1 < 2 * lot_min:
+		errors.append("lot_max+1 < 2*lot_min")
+	# Quadra menor que um lote ficaria sem prédio nenhum.
+	if block_min < lot_min:
+		errors.append("block_min < lot_min")
 	return errors
 
 

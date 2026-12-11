@@ -72,3 +72,19 @@ Medição após a correção:
 Risco para o M2-01c: somando esqueleto (~36 ms) e WFC, sobram ~0,3 s na média e ~0,3 s
 no p95 para validador e regenerações com seed+1. Uma regeneração do mapa inteiro estoura
 o orçamento. Medir no harness de 200 seeds antes de otimizar.
+
+## M2-01b2 — Lotes (2026-12-11)
+
+Mesmas seeds do M2-01b (1000..1019), headless, medido no estado final da branch (após os ciclos de
+revisão). Os lotes restringem o domínio de cada célula (sala única + pátio de variante única), então
+quase não há propagação nem backtracking.
+
+| Métrica | Valor | Antes (M2-01b) |
+|---|---|---|
+| Só WFC, mapa inteiro (n=20) | avg 286 ms, p50 268 ms, p95 355 ms, max 425 ms | avg 1184 ms, p95 2191 ms |
+| Esqueleto + lotes + máscaras + WFC (n=20) | avg 349 ms, p50 333 ms, p95 416 ms, max 540 ms | — |
+| Máscaras de lote (n=20) | avg 11.4 ms, p95 13.7 ms | — |
+| Falhas | 0 | 0 |
+
+Folga para o M2-01c: ~1,15 s na média e ~2,1 s no p95 dentro do orçamento do mapa inteiro
+(avg ≤ 1,5 s, p95 ≤ 2,5 s). Cabem cerca de 3 regenerações completas na média.

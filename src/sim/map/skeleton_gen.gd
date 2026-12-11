@@ -1,7 +1,8 @@
 # src/sim/map/skeleton_gen.gd
 # Estágio 1 da geração procedural: planta do quarteirão antes do WFC.
-# Orquestra ruas e quadras, âncoras e pinos, e por fim becos nas quadras
-# livres. Determinístico por seed (M2-01a).
+# Orquestra ruas e quadras, âncoras e pinos, becos nas quadras livres e
+# por fim lotes em todas as quadras (desviando de âncora, pino e beco).
+# Determinístico por seed (M2-01a).
 class_name SkeletonGen
 extends RefCounted
 
@@ -11,6 +12,7 @@ const SkeletonCell := preload("res://src/sim/map/skeleton_cell.gd")
 const SkeletonGrid := preload("res://src/sim/map/skeleton_grid.gd")
 const SkeletonStreets := preload("res://src/sim/map/skeleton_streets.gd")
 const SkeletonAnchors := preload("res://src/sim/map/skeleton_anchors.gd")
+const SkeletonLots := preload("res://src/sim/map/skeleton_lots.gd")
 const SeededRNG := preload("res://src/sim/seeded_rng.gd")
 const BlockProfile := preload("res://src/data/map/block_profile.gd")
 
@@ -19,6 +21,7 @@ var anchors: Array[Dictionary] = []
 
 var _grid: SkeletonGrid
 var _regions: Array[Rect2i] = []
+var _lots: SkeletonLots
 
 
 # Retorna false (com push_error) se não foi possível gerar; nesse caso
@@ -26,6 +29,7 @@ var _regions: Array[Rect2i] = []
 func generate(seed_value: int) -> bool:
 	_grid = null
 	_regions = []
+	_lots = null
 	anchors = []
 	var errors := profile.validation_errors()
 	if not errors.is_empty():
@@ -39,7 +43,10 @@ func generate(seed_value: int) -> bool:
 	if not placer.place(regions):
 		return false
 	streets.carve_alleys(placer.free_regions)
+	var lots := SkeletonLots.new(grid, profile, rng)
+	lots.plan(regions)
 	_grid = grid
+	_lots = lots
 	_regions = regions
 	anchors = placer.anchors
 	return true
@@ -52,6 +59,10 @@ func cell(x: int, y: int) -> SkeletonCell:
 # Leitura para o estágio 2 (WFC); o WFC não escreve no esqueleto.
 func grid() -> SkeletonGrid:
 	return _grid
+
+
+func lots() -> SkeletonLots:
+	return _lots
 
 
 func grid_size() -> Vector2i:
