@@ -101,6 +101,26 @@ func test_orcamento_de_backtracking_aborta_a_quadra() -> bool:
 	return true
 
 
+# 64 variantes não cabem na máscara de 64 bits (um bit fica de folga para
+# o sinal): o solver recusa a quadra em vez de calcular lixo.
+func test_variantes_demais_recusa_explicitamente() -> bool:
+	var mods: Array[MapModule] = []
+	for i in 16:
+		var m := MapModule.new()
+		m.id = StringName("wide_%d" % i)
+		m.north = (i % 2) * 4
+		m.east = 1 + (i / 2) % 2 * 4
+		m.south = 2 + (i / 4) % 2 * 4
+		m.west = 3 + (i / 8) % 2 * 4
+		mods.append(m)
+	var adj := Adjacency.new(mods)
+	assert_eq(adj.variant_count(), 64, "16 módulos x 4 rotações distintas")
+	var result := WfcSolver.new(adj).solve_block(_isolated_grid(), ISOLATED, 1)
+	check(not result.ok and result.variants.is_empty(), "64 variantes deve recusar")
+	check(WfcDomain.MAX_VARIANTS - _adj.variant_count() >= 0, "módulos do jogo cabem no limite")
+	return true
+
+
 # Pinos (e todo o esqueleto) intactos: o solver só devolve variantes para
 # células BLOCK da quadra e nunca escreve na grade.
 func test_pinos_intactos_em_100_seeds() -> bool:

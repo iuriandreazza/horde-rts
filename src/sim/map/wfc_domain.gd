@@ -23,6 +23,9 @@ var counts := PackedInt32Array()
 # 1 = célula livre (BLOCK, o WFC decide); 0 = fixa do esqueleto.
 var free_cells := PackedByteArray()
 
+# false quando a tabela não cabe numa máscara de 64 bits: nada pode rodar.
+var usable := false
+
 var _adj: Adjacency
 # _allowed[variant * 4 + dir] = máscara das variantes aceitas no lado dir.
 var _allowed := PackedInt64Array()
@@ -30,9 +33,10 @@ var _allowed := PackedInt64Array()
 
 func _init(adjacency: Adjacency) -> void:
 	_adj = adjacency
-	if _adj.variant_count() > MAX_VARIANTS:
-		push_error("WfcDomain: %d variantes > %d" % [_adj.variant_count(), MAX_VARIANTS])
+	if _adj.variant_count() == 0 or _adj.variant_count() > MAX_VARIANTS:
+		push_error("WfcDomain: %d variantes fora de [1, %d]" % [_adj.variant_count(), MAX_VARIANTS])
 		return
+	usable = true
 	_allowed.resize(_adj.variant_count() * 4)
 	for a in _adj.variant_count():
 		for dir in 4:
