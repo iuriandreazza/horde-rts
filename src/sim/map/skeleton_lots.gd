@@ -115,7 +115,7 @@ func _clear_of_fixed(footprint: Rect2i) -> Rect2i:
 	return best
 
 
-# Retângulo envolvente das células não-BLOCK em r (vazio se não houver).
+# Retângulo envolvente das células não-BLOCK ou fora do mapa em r (vazio se não houver).
 func _fixed_bounds(r: Rect2i) -> Rect2i:
 	var bounds := Rect2i()
 	var found := false
