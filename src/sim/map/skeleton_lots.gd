@@ -11,7 +11,7 @@ const SkeletonGrid := preload("res://src/sim/map/skeleton_grid.gd")
 const SeededRNG := preload("res://src/sim/seeded_rng.gd")
 const BlockProfile := preload("res://src/data/map/block_profile.gd")
 
-# Fora das quadras planejadas (rua, quadra de âncora): o WFC decide livre.
+# Fora das quadras (rua, calçada): sem restrição de lote.
 const UNPLANNED := -2
 # Quadra planejada, fora de prédio: pátio.
 const YARD := -1
@@ -127,14 +127,22 @@ func _fixed_bounds(r: Rect2i) -> Rect2i:
 	return bounds
 
 
-# Porta na fachada mais próxima da borda da quadra (a calçada), fora dos
-# cantos. Empates sorteados pelo RNG.
+# Porta na fachada mais próxima da calçada, fora dos cantos. Lado de quadra
+# encostado na borda do mapa não tem calçada e é ignorado. Empates
+# sorteados pelo RNG.
 func _pick_door(f: Rect2i, region: Rect2i) -> Vector3i:
 	# Folga até a borda da quadra, na ordem de SkeletonCell.DIRS (N, E, S, W).
 	var gaps: Array[int] = [
 		f.position.y - region.position.y, region.end.x - f.end.x,
 		region.end.y - f.end.y, f.position.x - region.position.x,
 	]
+	var on_map_edge: Array[bool] = [
+		region.position.y == 0, region.end.x == _grid.width,
+		region.end.y == _grid.height, region.position.x == 0,
+	]
+	for dir in 4:
+		if on_map_edge[dir]:
+			gaps[dir] = _grid.width + _grid.height
 	var closest: int = gaps.min()
 	var nearest: Array[int] = []
 	for dir in 4:

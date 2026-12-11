@@ -1,8 +1,10 @@
 # src/sim/map/lot_masks.gd
 # Traduz os lotes em variantes permitidas por célula para o WFC: cada
-# prédio vira uma sala única (lados internos OPEN, fachada só
-# WALL/WINDOW/DOOR, porta fixa) e o resto da quadra planejada vira pátio.
-# O WFC continua escolhendo parede, janela, vitrine e muro de pátio.
+# prédio vira uma sala única (lados internos OPEN, fachada só WALL/WINDOW,
+# exceto a porta fixa) e o resto da quadra vira pátio aberto. O WFC
+# escolhe parede, janela e vitrine.
+# Pátio sem muro (socket CLOSED) de propósito: muro solto fecha bolsões e
+# sela portas; muro de divisa de lote fica para ticket próprio (backlog).
 class_name LotMasks
 extends RefCounted
 
@@ -13,7 +15,7 @@ const SkeletonGrid := preload("res://src/sim/map/skeleton_grid.gd")
 const SkeletonLots := preload("res://src/sim/map/skeleton_lots.gd")
 
 const S := MapModule.Socket
-const FACADE: Array[int] = [S.WALL, S.WINDOW, S.DOOR]
+const FACADE: Array[int] = [S.WALL, S.WINDOW]
 const NO_DOOR := -1
 
 var _adj: Adjacency
@@ -59,7 +61,16 @@ func _facade_bits(lots: SkeletonLots, p: Vector2i, id: int) -> int:
 
 
 func _yard_mask() -> int:
-	return _cached(-1, func(v: int) -> bool: return _surface(v) == MapModule.SurfaceType.OPEN)
+	return _cached(-1, func(v: int) -> bool: return _fits_yard(v))
+
+
+func _fits_yard(v: int) -> bool:
+	if _surface(v) != MapModule.SurfaceType.OPEN:
+		return false
+	for dir in 4:
+		if _adj.socket(v, dir) == S.CLOSED:
+			return false
+	return true
 
 
 func _room_mask(facade: int, door_dir: int) -> int:
@@ -75,7 +86,10 @@ func _fits_room(v: int, facade: int, door_dir: int) -> bool:
 		if not facade & (1 << dir):
 			if s != S.OPEN:
 				return false
-		elif s not in FACADE or (dir == door_dir and s != S.DOOR):
+		elif dir == door_dir:
+			if s != S.DOOR:
+				return false
+		elif s not in FACADE:
 			return false
 	return true
 

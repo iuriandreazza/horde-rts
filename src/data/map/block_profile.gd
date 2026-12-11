@@ -87,6 +87,9 @@ func _lot_errors() -> PackedStringArray:
 	# Um lado maior que lot_max sempre cabe em dois lotes >= lot_min.
 	if lot_max + 1 < 2 * lot_min:
 		errors.append("lot_max+1 < 2*lot_min")
+	# Quadra menor que um lote ficaria sem prédio nenhum.
+	if block_min < lot_min:
+		errors.append("block_min < lot_min")
 	return errors
 
 
