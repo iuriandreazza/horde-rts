@@ -25,6 +25,13 @@ func test_modulos_carregam_validos() -> bool:
 	return true
 
 
+func test_load_dir_descarta_recurso_que_nao_e_modulo() -> bool:
+	var mixed := Adjacency.load_dir("res://tests/fixtures/modules_mixed")
+	assert_eq(mixed.size(), 1, "só o MapModule válido entra")
+	check(mixed.size() == 1 and mixed[0] != null and mixed[0].id == &"yard", "módulo válido preservado")
+	return true
+
+
 func test_quatro_rotacoes_voltam_a_identidade() -> bool:
 	for m in _modules:
 		var s := m.sockets()

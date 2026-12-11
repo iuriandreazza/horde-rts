@@ -42,13 +42,23 @@ func _init(source_modules: Array[MapModule]) -> void:
 	_build_variant_table()
 
 
+# Em build exportado o 4.3 lista "x.tres.remap"; load("x.tres") resolve o
+# remap. (ResourceLoader.list_directory só existe a partir do 4.4.)
 static func load_dir(path: String) -> Array[MapModule]:
 	var out: Array[MapModule] = []
 	var files := Array(DirAccess.get_files_at(path))
 	files.sort()
 	for file_name: String in files:
-		if file_name.ends_with(".tres"):
-			out.append(load(path.path_join(file_name)) as MapModule)
+		var resource_name := file_name.trim_suffix(".remap")
+		if not resource_name.ends_with(".tres"):
+			continue
+		var module := load(path.path_join(resource_name)) as MapModule
+		if module == null:
+			push_error("Adjacency.load_dir: %s não é MapModule" % resource_name)
+			continue
+		out.append(module)
+	if out.is_empty():
+		push_error("Adjacency.load_dir: nenhum MapModule em %s" % path)
 	return out
 
 
