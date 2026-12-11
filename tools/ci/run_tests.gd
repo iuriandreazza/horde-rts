@@ -42,7 +42,13 @@ func _run_suite(path: String) -> int:
 	if script == null or not script.can_instantiate():
 		print("  ERRO: não foi possível carregar %s" % path)
 		return 1
+	if _init_requires_args(script):
+		print("  ERRO: %s tem _init com argumentos obrigatórios" % path)
+		return 1
 	var suite: RefCounted = script.new()
+	if suite == null:
+		print("  ERRO: %s não instanciou (construtor com argumento ou erro em _init)" % path)
+		return 1
 	if not suite.has_method("failed"):
 		print("  ERRO: %s não estende tests/sim_test.gd" % path)
 		return 1
@@ -65,6 +71,17 @@ func _run_suite(path: String) -> int:
 	if failures == 0:
 		print("ok (%s)" % path.get_file())
 	return failures
+
+
+# No 4.3, new() com _init de argumentos obrigatórios só loga o erro e
+# devolve uma instância mesmo assim: a suite rodaria e "passaria".
+func _init_requires_args(script: GDScript) -> bool:
+	for method: Dictionary in script.get_script_method_list():
+		if method["name"] == "_init":
+			var args: Array = method["args"]
+			var defaults: Array = method["default_args"]
+			return args.size() > defaults.size()
+	return false
 
 
 func _compile_gate() -> bool:

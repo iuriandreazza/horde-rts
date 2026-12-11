@@ -37,5 +37,14 @@ O esqueleto consome ~2,5% do orçamento de média; sobra ~1,4 s para WFC + valid
 | p95 | 35.98 ms |
 | max | 40.70 ms |
 
+### Medição final após o review ciclo 4 (2026-12-11)
+
+| Métrica | Valor |
+|---|---|
+| média | 36.50 ms |
+| p50 | 36.22 ms |
+| p95 | 38.90 ms |
+| max | 41.70 ms |
+
 Sem otimização aplicada — número registrado como baseline
 (AGENTS.md 5: não otimizar antes de medir).

@@ -74,6 +74,26 @@ func test_varredura_de_seeds() -> bool:
 	return true
 
 
+# Mapa estreito: toda quadra encosta nas duas bordas do eixo x, então beco
+# horizontal não teria calçada em nenhuma ponta. Todo beco precisa ter
+# ao menos uma ponta na calçada.
+func test_beco_sempre_tem_ponta_na_calcada() -> bool:
+	var narrow: BlockProfile = _profile.duplicate()
+	narrow.map_width = 20
+	narrow.map_height = 400
+	narrow.alley_chance = 1.0
+	narrow.alley_horizontal_chance = 1.0
+	var gen := SkeletonGen.new()
+	gen.profile = narrow
+	check(gen.generate(SEED_A), "mapa estreito deve gerar")
+	var size := gen.grid_size()
+	for y in size.y:
+		for x in size.x:
+			check(gen.cell(x, y).type != SkeletonCell.Type.ALLEY,
+				"beco horizontal sem calçada em (%d,%d)" % [x, y])
+	return true
+
+
 func test_perfil_invalido_falha_explicitamente() -> bool:
 	var bad: BlockProfile = _profile.duplicate()
 	bad.landmark_names = [&"mercado", &"escola"]
@@ -89,6 +109,10 @@ func test_perfil_invalido_falha_explicitamente() -> bool:
 	bad.alley_max_width = 7
 	gen.profile = bad
 	check(not gen.generate(SEED_A), "beco que não cabe na quadra deve falhar")
+	bad = _profile.duplicate()
+	bad.anchor_size = 0
+	gen.profile = bad
+	check(not gen.generate(SEED_A), "anchor_size 0 deve falhar")
 	bad = _profile.duplicate()
 	bad.landmark_max = 8
 	gen.profile = bad

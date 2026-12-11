@@ -50,6 +50,14 @@ func validation_errors() -> PackedStringArray:
 		errors.append("mapa menor que block_min")
 	if landmark_names.size() < landmark_min or landmark_min > landmark_max:
 		errors.append("landmark_names/landmark_min/landmark_max inconsistentes")
+	if anchor_size < 1 or street_width < 1 or sidewalk_width < 0:
+		errors.append("anchor_size/street_width >= 1 e sidewalk_width >= 0")
+	if scrap_zone_count < 0 or landmark_min < 0:
+		errors.append("contagens de âncora negativas")
+	for chance in [alley_chance, alley_through_chance, alley_horizontal_chance]:
+		if chance < 0.0 or chance > 1.0:
+			errors.append("chances de beco fora de [0, 1]")
+			break
 	if anchor_size + 2 > block_min:
 		errors.append("anchor_size + anel de pinos não cabe em block_min")
 	if alley_min_width < 1 or alley_min_width > alley_max_width:
