@@ -1,0 +1,10 @@
+# Godot 4
+.godot/
+*.tmp
+*.import
+
+# Sessões locais
+.claude/
+
+# SO
+.DS_Store
