@@ -1,7 +1,8 @@
 # src/sim/map/skeleton_gen.gd
 # Estágio 1 da geração procedural: planta do quarteirão antes do WFC.
 # Orquestra ruas e quadras, âncoras e pinos, becos nas quadras livres e
-# por fim lotes em todas as quadras (desviando de âncora, pino e beco). Determinístico por seed (M2-01a).
+# por fim lotes em todas as quadras (desviando de âncora, pino e beco).
+# Determinístico por seed (M2-01a).
 class_name SkeletonGen
 extends RefCounted
 

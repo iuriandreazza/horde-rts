@@ -52,6 +52,9 @@ func solve_block(grid: SkeletonGrid, block: Rect2i, seed_value: int,
 	if not _domain.usable:
 		push_error("WfcSolver: tabela de adjacência inutilizável, quadra %s recusada" % str(block))
 		return result
+	if not allowed.is_empty() and allowed.size() != grid.width * grid.height:
+		push_error("WfcSolver: %d máscaras para grade %dx%d" % [allowed.size(), grid.width, grid.height])
+		return result
 	for attempt in max_attempts:
 		result.attempts = attempt + 1
 		if _try(grid, block, seed_value + attempt, allowed):

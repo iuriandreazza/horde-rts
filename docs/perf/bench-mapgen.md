@@ -75,15 +75,16 @@ o orçamento. Medir no harness de 200 seeds antes de otimizar.
 
 ## M2-01b2 — Lotes (2026-12-11)
 
-Mesmas seeds do M2-01b (1000..1019), headless. Os lotes restringem o domínio de cada
-célula (sala única + pátio), então quase não há propagação nem backtracking.
+Mesmas seeds do M2-01b (1000..1019), headless, medido no estado final da branch (após os ciclos de
+revisão). Os lotes restringem o domínio de cada célula (sala única + pátio de variante única), então
+quase não há propagação nem backtracking.
 
 | Métrica | Valor | Antes (M2-01b) |
 |---|---|---|
-| Só WFC, mapa inteiro (n=20) | avg 578 ms, p50 574 ms, p95 673 ms | avg 1184 ms, p95 2191 ms |
-| Esqueleto + lotes + máscaras + WFC (n=20) | avg 643 ms, p95 739 ms, max 744 ms | — |
-| Máscaras de lote (seeds 1..20) | avg 15.6 ms | — |
-| Falhas / backtracks máximos | 0 / 0 | 0 / 0 |
+| Só WFC, mapa inteiro (n=20) | avg 286 ms, p50 268 ms, p95 355 ms, max 425 ms | avg 1184 ms, p95 2191 ms |
+| Esqueleto + lotes + máscaras + WFC (n=20) | avg 349 ms, p50 333 ms, p95 416 ms, max 540 ms | — |
+| Máscaras de lote (n=20) | avg 11.4 ms, p95 13.7 ms | — |
+| Falhas | 0 | 0 |
 
-Folga para o M2-01c: ~0,85 s na média e ~1,75 s no p95 dentro do orçamento do mapa
-inteiro (avg ≤ 1,5 s, p95 ≤ 2,5 s). Uma regeneração completa ainda cabe na média.
+Folga para o M2-01c: ~1,15 s na média e ~2,1 s no p95 dentro do orçamento do mapa inteiro
+(avg ≤ 1,5 s, p95 ≤ 2,5 s). Cabem cerca de 3 regenerações completas na média.

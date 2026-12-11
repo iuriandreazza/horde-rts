@@ -91,7 +91,9 @@ func _place_building(lot: Rect2i, region: Rect2i) -> void:
 
 
 # Beco ou pino dentro do lote: fica com a maior fatia do prédio de um lado
-# do obstáculo, mantendo o recuo. Sem fatia válida, devolve Rect2i vazio.
+# do retângulo envolvente dos obstáculos, mantendo o recuo. Aproximação
+# conservadora (beco em L pode descartar um lote aproveitável); sem fatia,
+# devolve Rect2i vazio e o lote vira pátio.
 func _clear_of_fixed(footprint: Rect2i) -> Rect2i:
 	var blocked := _fixed_bounds(footprint.grow(_profile.lot_setback))
 	if not blocked.has_area():

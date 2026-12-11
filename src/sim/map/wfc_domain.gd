@@ -52,9 +52,6 @@ func _init(adjacency: Adjacency) -> void:
 # Retorna false se alguma célula livre já nasce sem opção.
 func reset(grid: SkeletonGrid, block: Rect2i, allowed := PackedInt64Array()) -> bool:
 	region = block
-	if not allowed.is_empty() and allowed.size() != grid.width * grid.height:
-		push_error("WfcDomain: %d máscaras para grade %dx%d" % [allowed.size(), grid.width, grid.height])
-		return false
 	var n := block.get_area()
 	masks.resize(n)
 	counts.resize(n)
